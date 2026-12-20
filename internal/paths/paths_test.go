@@ -21,4 +21,14 @@ func TestRemoveFromPath(t *testing.T) {
 		got := RemoveFromPath("/foo/bar:/baz/bim:/home/user/bin", "/path-not-present/")
 		assert.Equal(t, got, "/foo/bar:/baz/bim:/home/user/bin")
 	})
+
+	t.Run("removes matching path with trailing or redundant slashes", func(t *testing.T) {
+		got := RemoveFromPath("/foo/bar:/baz/bim/:/baz//bim:/home/user/bin", "/baz/bim")
+		assert.Equal(t, got, "/foo/bar:/home/user/bin")
+	})
+
+	t.Run("removes matching path when pathToRemove has trailing slash", func(t *testing.T) {
+		got := RemoveFromPath("/foo/bar:/baz/bim:/home/user/bin", "/baz/bim/")
+		assert.Equal(t, got, "/foo/bar:/home/user/bin")
+	})
 }
