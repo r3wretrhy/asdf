@@ -11,9 +11,17 @@ import (
 // RemoveFromPath returns the PATH without asdf shims path
 func RemoveFromPath(currentPath, pathToRemove string) string {
 	var newPaths []string
+	cleanTarget := ""
+	if pathToRemove != "" {
+		cleanTarget = filepath.Clean(pathToRemove)
+	}
 
 	for _, fspath := range filepath.SplitList(currentPath) {
-		if fspath != pathToRemove {
+		cleanEntry := ""
+		if fspath != "" {
+			cleanEntry = filepath.Clean(fspath)
+		}
+		if cleanEntry != cleanTarget {
 			newPaths = append(newPaths, fspath)
 		}
 	}
