@@ -4,6 +4,7 @@
 package toolversions
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -27,7 +28,7 @@ type ToolVersions struct {
 // updates it if it does.
 func WriteToolVersionsToFile(filepath string, toolVersions []ToolVersions) error {
 	content, err := os.ReadFile(filepath)
-	if _, ok := err.(*os.PathError); err != nil && !ok {
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 

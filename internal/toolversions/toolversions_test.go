@@ -82,6 +82,23 @@ func TestWriteToolVersionsToFile(t *testing.T) {
 		assert.Nil(t, err)
 		assert.Equal(t, string(fileContents), "lua 1.2.3\n")
 	})
+
+	t.Run("returns error and preserves content when file is unreadable", func(t *testing.T) {
+		if os.Geteuid() == 0 {
+			t.Skip("root can read write-only files")
+		}
+		path := filepath.Join(t.TempDir(), ".tool-versions")
+		assert.NoError(t, os.WriteFile(path, []byte("ruby 3.0.0\n"), 0o200))
+		t.Cleanup(func() { _ = os.Chmod(path, 0o600) })
+
+		err := WriteToolVersionsToFile(path, []ToolVersions{toolVersions})
+		assert.Error(t, err)
+
+		assert.NoError(t, os.Chmod(path, 0o600))
+		fileContents, readErr := os.ReadFile(path)
+		assert.NoError(t, readErr)
+		assert.Equal(t, "ruby 3.0.0\n", string(fileContents))
+	})
 }
 
 func TestUpdateContentWithToolVersions(t *testing.T) {
